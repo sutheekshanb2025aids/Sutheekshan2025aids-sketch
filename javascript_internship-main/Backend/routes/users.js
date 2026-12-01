@@ -1,0 +1,81 @@
+const { Router } = require("express")
+const { body, param, query } = require("express-validator")
+const User = require("../models/user")
+const { handleValidation } = require("../middleware/validate")
+
+const router = Router()
+const objectId = param("id").isMongoId().withMessage("Invalid user identifier")
+
+router.get("/", [
+  query("role").optional().isIn(["Member", "Admin"]),
+  query("page").optional().isInt({ min: 1 }),
+  query("limit").optional().isInt({ min: 1, max: 100 }),
+  handleValidation,
+], async (request, response) => {
+  const filter = {}
+  if (request.query.role) filter.role = request.query.role
+
+  const page = Number(request.query.page || 1)
+  const limit = Number(request.query.limit || 20)
+  const [users, total] = await Promise.all([
+    User.find(filter)
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    User.countDocuments(filter),
+  ])
+  return response.json({ users, pagination: { page, limit, total, pages: Math.ceil(total / limit) } })
+})
+
+router.get("/:id", [objectId, handleValidation], async (request, response) => {
+  const user = await User.findById(request.params.id)
+  if (!user) return response.status(404).json({ error: "User not found" })
+  return response.json(user)
+})
+
+router.post("/", [
+  body("name").isString().trim().isLength({ min: 1, max: 100 }),
+  body("email").isEmail().normalizeEmail().isLength({ max: 254 }),
+  body("role").optional().isIn(["Member", "Admin"]),
+  body("isActive").optional().isBoolean().toBoolean(),
+  handleValidation,
+], async (request, response) => {
+  const { name, email, role, isActive } = request.body
+  const user = await User.create({ name, email, role, isActive })
+  return response.status(201).json(user)
+})
+
+router.patch("/:id", [
+  objectId,
+  body().custom((value) => typeof value === "object" && value !== null && !Array.isArray(value) && Object.keys(value).length > 0)
+    .withMessage("At least one field is required"),
+  body("name").optional().isString().trim().isLength({ min: 1, max: 100 }),
+  body("email").optional().isEmail().normalizeEmail().isLength({ max: 254 }),
+  body("role").optional().isIn(["Member", "Admin"]),
+  body("isActive").optional().isBoolean().toBoolean(),
+  handleValidation,
+], async (request, response) => {
+  const allowedFields = ["name", "email", "role", "isActive"]
+  const updates = Object.fromEntries(
+    allowedFields
+      .filter((field) => request.body[field] !== undefined)
+      .map((field) => [field, request.body[field]]),
+  )
+
+  const user = await User.findByIdAndUpdate(request.params.id, updates, {
+    new: true,
+    runValidators: true,
+    context: "query",
+  })
+  if (!user) return response.status(404).json({ error: "User not found" })
+  return response.json(user)
+})
+
+router.delete("/:id", [objectId, handleValidation], async (request, response) => {
+  const user = await User.findByIdAndDelete(request.params.id)
+  if (!user) return response.status(404).json({ error: "User not found" })
+  return response.status(204).send()
+})
+
+module.exports = router
