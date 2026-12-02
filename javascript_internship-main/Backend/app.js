@@ -3,6 +3,7 @@ const express = require("express")
 const helmet = require("helmet")
 const taskRoutes = require("./routes/tasks")
 const userRoutes = require("./routes/users")
+const uploadRoutes = require("./routes/uploads")
 const { errorHandler, notFound } = require("./middleware/error")
 
 const app = express()
@@ -41,6 +42,7 @@ app.get("/api", (_request, response) => {
 })
 app.use("/api/tasks", taskRoutes)
 app.use("/api/users", userRoutes)
+app.use("/api/uploads", uploadRoutes)
 app.use(notFound)
 app.use(errorHandler)
 

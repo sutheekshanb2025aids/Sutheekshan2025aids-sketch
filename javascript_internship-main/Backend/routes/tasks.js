@@ -46,15 +46,16 @@ router.post("/", [
   body("priority").optional().isIn(["Low", "Medium", "High"]),
   body("status").optional().isIn(["To Do", "In Progress", "Done"]),
   body("dueDate").optional({ nullable: true }).isISO8601().toDate(),
+  body("imageUrl").optional({ nullable: true }).isURL({ protocols: ["https"], require_protocol: true }),
   optionalOwner,
   handleValidation,
 ], async (request, response) => {
-  const { title, description, priority, status, dueDate, owner } = request.body
+  const { title, description, priority, status, dueDate, imageUrl, owner } = request.body
   if (owner && !(await User.exists({ _id: owner }))) {
     return response.status(400).json({ error: "Owner not found" })
   }
 
-  const task = await Task.create({ title, description, priority, status, dueDate, owner })
+  const task = await Task.create({ title, description, priority, status, dueDate, imageUrl, owner })
   return response.status(201).json(task)
 })
 
@@ -67,10 +68,11 @@ router.patch("/:id", [
   body("priority").optional().isIn(["Low", "Medium", "High"]),
   body("status").optional().isIn(["To Do", "In Progress", "Done"]),
   body("dueDate").optional({ nullable: true }).isISO8601().toDate(),
+  body("imageUrl").optional({ nullable: true }).isURL({ protocols: ["https"], require_protocol: true }),
   optionalOwner,
   handleValidation,
 ], async (request, response) => {
-  const allowedFields = ["title", "description", "priority", "status", "dueDate", "owner"]
+  const allowedFields = ["title", "description", "priority", "status", "dueDate", "imageUrl", "owner"]
   const updates = Object.fromEntries(
     allowedFields
       .filter((field) => request.body[field] !== undefined)

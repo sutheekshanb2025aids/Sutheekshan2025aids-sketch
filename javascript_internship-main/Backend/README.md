@@ -18,6 +18,10 @@ first collection or document is written.
 Set `ALLOWED_ORIGINS` to a comma-separated list of frontend origins when they
 differ from `http://localhost:5173`.
 
+Image uploads use Cloudinary and are optional. Set `CLOUDINARY_CLOUD_NAME`,
+`CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in `.env` to enable them.
+Uploads accept JPEG or PNG files up to 2 MB.
+
 ## API
 
 - `GET /api/tasks` lists tasks; supports `status`, `priority`, `page`, and
@@ -28,6 +32,8 @@ differ from `http://localhost:5173`.
   parameters.
 - `GET /api/users/:id`, `POST /api/users`, `PATCH /api/users/:id`, and
   `DELETE /api/users/:id` retrieve and manage users.
+- `POST /api/uploads/cloudinary` accepts a multipart `file` field and returns
+  an `imageUrl` for an uploaded task image.
 
 Task statuses are `To Do`, `In Progress`, or `Done`; priorities are `Low`,
 `Medium`, or `High`. User roles are `Member` or `Admin`. List endpoints return

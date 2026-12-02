@@ -6,6 +6,7 @@ const taskSchema = new mongoose.Schema({
   priority: { type: String, enum: ["Low", "Medium", "High"], required: true, default: "Medium" },
   status: { type: String, enum: ["To Do", "In Progress", "Done"], required: true, default: "To Do" },
   dueDate: { type: Date, default: null },
+  imageUrl: { type: String, trim: true, default: "" },
   owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", default: null },
 }, { timestamps: true, versionKey: false })
 
