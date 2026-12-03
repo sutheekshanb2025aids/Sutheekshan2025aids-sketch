@@ -1,10 +1,14 @@
 const { Router } = require("express")
 const { body, param, query } = require("express-validator")
+const bcrypt = require("bcryptjs")
 const User = require("../models/user")
 const { handleValidation } = require("../middleware/validate")
+const { requireAuth, requireAdmin } = require("../middleware/auth")
 
 const router = Router()
 const objectId = param("id").isMongoId().withMessage("Invalid user identifier")
+
+router.use(requireAuth)
 
 router.get("/", [
   query("role").optional().isIn(["Member", "Admin"]),
@@ -12,7 +16,7 @@ router.get("/", [
   query("limit").optional().isInt({ min: 1, max: 100 }),
   handleValidation,
 ], async (request, response) => {
-  const filter = {}
+  const filter = request.user.role === "Admin" ? {} : { _id: request.user._id }
   if (request.query.role) filter.role = request.query.role
 
   const page = Number(request.query.page || 1)
@@ -29,20 +33,30 @@ router.get("/", [
 })
 
 router.get("/:id", [objectId, handleValidation], async (request, response) => {
+  if (request.user.role !== "Admin" && request.params.id !== request.user.id) {
+    return response.status(404).json({ error: "User not found" })
+  }
   const user = await User.findById(request.params.id)
   if (!user) return response.status(404).json({ error: "User not found" })
   return response.json(user)
 })
 
-router.post("/", [
+router.post("/", requireAdmin, [
   body("name").isString().trim().isLength({ min: 1, max: 100 }),
   body("email").isEmail().normalizeEmail().isLength({ max: 254 }),
+  body("password").isString().isLength({ min: 8 }).custom((password) => Buffer.byteLength(password, "utf8") <= 72),
   body("role").optional().isIn(["Member", "Admin"]),
   body("isActive").optional().isBoolean().toBoolean(),
   handleValidation,
 ], async (request, response) => {
-  const { name, email, role, isActive } = request.body
-  const user = await User.create({ name, email, role, isActive })
+  const { name, email, password, role, isActive } = request.body
+  const user = await User.create({
+    name,
+    email,
+    password: await bcrypt.hash(password, 12),
+    role,
+    isActive,
+  })
   return response.status(201).json(user)
 })
 
@@ -56,14 +70,24 @@ router.patch("/:id", [
   body("isActive").optional().isBoolean().toBoolean(),
   handleValidation,
 ], async (request, response) => {
-  const allowedFields = ["name", "email", "role", "isActive"]
+  const isAdmin = request.user.role === "Admin"
+  if (!isAdmin && (request.body.role !== undefined || request.body.isActive !== undefined)) {
+    return response.status(403).json({ error: "Only administrators can change roles or account status." })
+  }
+  if (!isAdmin && request.params.id !== request.user.id) {
+    return response.status(404).json({ error: "User not found" })
+  }
+  const allowedFields = isAdmin
+    ? ["name", "email", "role", "isActive"]
+    : ["name", "email"]
   const updates = Object.fromEntries(
     allowedFields
       .filter((field) => request.body[field] !== undefined)
       .map((field) => [field, request.body[field]]),
   )
 
-  const user = await User.findByIdAndUpdate(request.params.id, updates, {
+  const filter = { _id: request.params.id }
+  const user = await User.findOneAndUpdate(filter, updates, {
     new: true,
     runValidators: true,
     context: "query",
@@ -73,6 +97,9 @@ router.patch("/:id", [
 })
 
 router.delete("/:id", [objectId, handleValidation], async (request, response) => {
+  if (request.user.role !== "Admin" && request.params.id !== request.user.id) {
+    return response.status(404).json({ error: "User not found" })
+  }
   const user = await User.findByIdAndDelete(request.params.id)
   if (!user) return response.status(404).json({ error: "User not found" })
   return response.status(204).send()
