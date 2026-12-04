@@ -1,0 +1,10 @@
+{
+  "name": "javascript-internship",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix javascript_internship-main/Pulseworks-AI run dev",
+    "dev:api": "npm --prefix javascript_internship-main/Backend run dev",
+    "build": "npm --prefix javascript_internship-main/Pulseworks-AI run build",
+    "preview": "npm --prefix javascript_internship-main/Pulseworks-AI run preview"
+  }
+}

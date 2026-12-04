@@ -2,20 +2,28 @@
 
 A simple, beginner-friendly React + Vite starter for managing AI workflow tasks.
 
-## Setup (This Repository)
+## Setup
 
-Run these commands in the repository root:
+From the repository root, install each app's dependencies:
 
 ```bash
-# 1. Install dependencies
-npm install
+# Install the dashboard and API dependencies
+npm --prefix javascript_internship-main/Pulseworks-AI install
+npm --prefix javascript_internship-main/Backend install
 
-# 2. Copy the example environment file and edit as needed
-cp .env.example .env
+# Configure the API environment as described in
+# javascript_internship-main/Backend/README.md
 
-# 3. Start the local development server
+# Start the dashboard
 npm run dev
+
+# In a second terminal, start the API
+npm run dev:api
 ```
+
+The root `build` and `preview` scripts also target the PulseWorks AI dashboard.
+The dashboard currently uses local sample tasks; starting the API does not
+connect the dashboard to it.
 
 ## Creating a Fresh Project From Scratch (Reference)
 
