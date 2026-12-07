@@ -10,6 +10,14 @@ const objectId = param("id").isMongoId().withMessage("Invalid user identifier")
 
 router.use(requireAuth)
 
+router.get("/directory", async (_request, response) => {
+  const users = await User.find({ isActive: true })
+    .select("name email role")
+    .sort({ name: 1 })
+    .lean()
+  return response.json({ users })
+})
+
 router.get("/", [
   query("role").optional().isIn(["Member", "Admin"]),
   query("page").optional().isInt({ min: 1 }),

@@ -32,7 +32,14 @@ Uploads accept JPEG or PNG files up to 2 MB.
 - `GET /api/tasks` lists tasks; supports `status`, `priority`, `page`, and
   `limit` query parameters.
 - `GET /api/tasks/:id`, `POST /api/tasks`, `PATCH /api/tasks/:id`, and
-  `DELETE /api/tasks/:id` retrieve and manage tasks.
+  `DELETE /api/tasks/:id` retrieve and manage tasks. Task owners can assign
+  active users via an `assignees` array; assignees can update task status.
+- `GET /api/users/directory` returns the active workspace member directory.
+- `GET /api/activity` returns recent workspace activity.
+- `GET /api/messages` lists recent workspace chat messages and
+  `POST /api/messages` sends one.
+- `GET /api/notifications` lists the signed-in user's notifications;
+  `PATCH /api/notifications/:id/read` marks one as read.
 - `GET /api/users` lists users; supports `role`, `page`, and `limit` query
   parameters.
 - `GET /api/users/:id`, `POST /api/users`, `PATCH /api/users/:id`, and
@@ -43,8 +50,9 @@ Uploads accept JPEG or PNG files up to 2 MB.
   signs in and sets an HttpOnly cookie; `POST /api/auth/logout` clears it; and
   `GET /api/auth/me` returns the signed-in user.
 
-Task, user, and upload endpoints require authentication. Members can manage
-their own tasks and profile. Admin accounts can access all tasks and users;
+Task, user, upload, activity, chat, and notification endpoints require
+authentication. Members can manage their own tasks and profile, and can view
+tasks assigned to them. Admin accounts can access all tasks and users;
 new public registrations always receive the Member role. To grant Admin access,
 change the user's `role` in MongoDB using an authorized administrative process.
 
@@ -52,3 +60,12 @@ Task statuses are `To Do`, `In Progress`, or `Done`; priorities are `Low`,
 `Medium`, or `High`. User roles are `Member` or `Admin`. List endpoints return
 their records and pagination metadata. Invalid input returns a `400` response
 with validation details.
+
+Socket.IO shares authenticated workspace message and activity events and sends
+notifications to their recipients. It authenticates with the same HttpOnly
+`token` cookie as the REST API.
+
+This version has one shared workspace rather than separate team/workspace
+records, so all active registered accounts can see workspace chat and activity.
+Restrict account registration or add workspace membership before using it for
+multiple unrelated organizations.

@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "check": "node --check server.js && node --check app.js && node --check routes/tasks.js && node --check routes/users.js && node --check routes/uploads.js && node --check routes/auth.js && node --check controllers/auth.js && node --check middleware/auth.js && node --check controllers/uploadController.js && node --check middleware/upload.js && node --check config/cloudinary.js",
+    "check": "node --check server.js && node --check app.js && node --check routes/tasks.js && node --check routes/users.js && node --check routes/uploads.js && node --check routes/auth.js && node --check routes/activity.js && node --check routes/messages.js && node --check routes/notifications.js && node --check controllers/auth.js && node --check middleware/auth.js && node --check controllers/uploadController.js && node --check middleware/upload.js && node --check config/cloudinary.js && node --check services/collaboration.js",
     "test": "node --test"
   },
   "type": "commonjs",
@@ -22,6 +22,7 @@
     "helmet": "^8.0.1",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^9.13.1",
-    "multer": "^2.5.0"
+    "multer": "^2.5.0",
+    "socket.io": "^4.8.1"
   }
 }

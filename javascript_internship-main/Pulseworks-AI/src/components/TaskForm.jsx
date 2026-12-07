@@ -17,17 +17,18 @@ const taskSchema = z.object({
     message: 'Please choose a valid priority.',
   }),
   dueDate: z.string().min(1, 'Due date is required.'),
+  assignees: z.array(z.string()).max(20),
 });
 
-// Form for creating a new task with client-side Zod validation
-function TaskForm({ onAddTask }) {
+function TaskForm({ onAddTask, people }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState('medium');
   const [dueDate, setDueDate] = useState('');
+  const [assignees, setAssignees] = useState([]);
   const [errors, setErrors] = useState({});
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
 
     // Validate the current form values using Zod
@@ -36,6 +37,7 @@ function TaskForm({ onAddTask }) {
       description,
       priority,
       dueDate,
+      assignees,
     });
 
     // Collect the first error message for each invalid field
@@ -52,13 +54,15 @@ function TaskForm({ onAddTask }) {
     }
 
     // Pass the clean validated data to the parent component
-    onAddTask(result.data);
+    const saved = await onAddTask(result.data);
+    if (!saved) return;
 
     // Reset form inputs and clear any previous errors
     setTitle('');
     setDescription('');
     setPriority('medium');
     setDueDate('');
+    setAssignees([]);
     setErrors({});
   }
 
@@ -116,6 +120,25 @@ function TaskForm({ onAddTask }) {
               <option value="high">High</option>
             </select>
             {errors.priority && <p className="error-text">{errors.priority}</p>}
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="task-assignees">Assign to teammates</label>
+            <select
+              id="task-assignees"
+              multiple
+              value={assignees}
+              onChange={(event) => {
+                setAssignees(Array.from(event.target.selectedOptions, (option) => option.value));
+              }}
+            >
+              {people.map((person) => (
+                <option key={person._id} value={person._id}>
+                  {person.name} ({person.email})
+                </option>
+              ))}
+            </select>
+            <span className="field-hint">Use Ctrl or Command to select multiple teammates.</span>
           </div>
 
           <div className="form-group">

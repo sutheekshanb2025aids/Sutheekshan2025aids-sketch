@@ -8,8 +8,10 @@ const taskSchema = new mongoose.Schema({
   dueDate: { type: Date, default: null },
   imageUrl: { type: String, trim: true, default: "" },
   owner: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  assignees: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 }, { timestamps: true, versionKey: false })
 
 taskSchema.index({ status: 1, priority: 1 })
+taskSchema.index({ assignees: 1 })
 
 module.exports = mongoose.model("Task", taskSchema)
