@@ -9,6 +9,9 @@ database `javascript_internship`.
 2. Install dependencies with `npm install`.
 3. Start the server with `npm run dev` (or `npm start`).
 
+Run the backend tests with `npm test` from the `Backend` directory. They use
+Node's built-in test runner and do not require a running MongoDB service.
+
 The `Backend/.env` file contains the local connection URI and is ignored by Git.
 The default server port is `3001`; set `PORT` in `.env` to override it. The
 `GET /api` endpoint reports whether MongoDB is connected, and `GET /health`
