@@ -5,6 +5,9 @@
     "dev": "npm --prefix javascript_internship-main/Pulseworks-AI run dev",
     "dev:api": "npm --prefix javascript_internship-main/Backend run dev",
     "build": "npm --prefix javascript_internship-main/Pulseworks-AI run build",
-    "preview": "npm --prefix javascript_internship-main/Pulseworks-AI run preview"
+    "preview": "npm --prefix javascript_internship-main/Pulseworks-AI run preview",
+    "careconnect:dev": "npm --prefix CareConnect/frontend run dev",
+    "careconnect:api": "npm --prefix CareConnect/backend run dev",
+    "careconnect:build": "npm --prefix CareConnect/frontend run build"
   }
 }
